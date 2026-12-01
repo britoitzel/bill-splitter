@@ -1,6 +1,8 @@
-/* Light theme only — no dark mode by design. */
+/* Light by default; dark follows the system setting or the toggle. */
 :root {
   color-scheme: light;
+  --field: #ffffff;
+  --on-accent: #ffffff;
   --bg: #f6f4ef;
   --card: #ffffff;
   --ink: #1f2328;
@@ -9,6 +11,20 @@
   --accent: #1f7a5a;
   --accent-soft: #e6f2ec;
   --danger: #b4412f;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15171a;
+  --card: #1e2125;
+  --ink: #e8e6e1;
+  --muted: #9aa0a8;
+  --line: #33373d;
+  --accent: #4fb88f;
+  --accent-soft: #1d3029;
+  --danger: #e57a66;
+  --field: #16181b;
+  --on-accent: #0f1a15;
 }
 
 * { box-sizing: border-box; }
@@ -29,6 +45,9 @@ main {
 }
 
 h1 { font-size: 28px; margin: 0 0 4px; }
+
+.header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.theme-toggle { white-space: nowrap; }
 .sub { color: var(--muted); margin: 0 0 28px; }
 
 .card {
@@ -53,7 +72,7 @@ input {
   padding: 9px 11px;
   font: inherit;
   color: var(--ink);
-  background: #fff;
+  background: var(--field);
   border: 1px solid var(--line);
   border-radius: 8px;
 }
@@ -66,13 +85,13 @@ button {
   cursor: pointer;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--field);
   color: var(--ink);
   padding: 7px 12px;
 }
 button:hover { border-color: var(--accent); }
-button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.link { border: none; background: none; color: var(--danger); padding: 4px 6px; }
 
 .toggle { display: inline-flex; gap: 6px; margin-bottom: 16px; }

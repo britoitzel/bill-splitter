@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const TIP_PRESETS = [0, 15, 18, 20, 25];
 
@@ -30,6 +30,22 @@ function splitCents(totalCents, weights) {
 }
 
 export default function Home() {
+  const [theme, setTheme] = useState("light");
+
+  // Pick up the theme the head script already applied.
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  };
+
   const [mode, setMode] = useState("even");
   const [subtotal, setSubtotal] = useState("");
   const [tax, setTax] = useState("");
@@ -82,7 +98,12 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Bill Splitter</h1>
+      <div className="header">
+        <h1>Bill Splitter</h1>
+        <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle dark mode">
+          {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+        </button>
+      </div>
       <p className="sub">Enter the bill, pick a tip, and see what everyone owes.</p>
 
       <section className="card">
