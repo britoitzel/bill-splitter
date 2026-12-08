@@ -1,4 +1,5 @@
 import Script from "next/script";
+import NavBar from "./components/NavBar";
 import "./globals.css";
 
 export const metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }) {
         <Script id="theme" strategy="beforeInteractive">
           {themeScript}
         </Script>
+        <NavBar />
         {children}
       </body>
     </html>

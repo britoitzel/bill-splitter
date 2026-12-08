@@ -4,3 +4,4 @@ out/
 *.log
 .env*
 next-env.d.ts
+!.env.local.example

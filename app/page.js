@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { useUser } from "../lib/useUser";
 
 const TIP_PRESETS = [0, 15, 18, 20, 25];
 
@@ -30,21 +33,8 @@ function splitCents(totalCents, weights) {
 }
 
 export default function Home() {
-  const [theme, setTheme] = useState("light");
-
-  // Pick up the theme the head script already applied.
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  }, []);
-
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-  };
+  const { user } = useUser();
+  const [saveState, setSaveState] = useState({ status: "idle", message: "" });
 
   const [mode, setMode] = useState("even");
   const [subtotal, setSubtotal] = useState("");
@@ -96,14 +86,39 @@ export default function Home() {
     owes: (subShares[i] + taxShares[i] + tipShares[i]) / 100,
   }));
 
+  // Clear the "Saved" message once the bill changes.
+  useEffect(() => {
+    setSaveState((s) => (s.status === "saved" || s.status === "error" ? { status: "idle", message: "" } : s));
+  }, [mode, subtotal, tax, tipPct, people]);
+
+  const saveSplit = async () => {
+    if (!isSupabaseConfigured || !user || total === 0) return;
+    setSaveState({ status: "saving", message: "" });
+    const { error } = await supabase.from("splits").insert({
+      mode,
+      subtotal: sub,
+      tax: taxAmt,
+      tip_pct: num(tipPct),
+      tip: tipAmt,
+      total,
+      people: rows.map(({ name, sub, tax, tip, owes }) => ({
+        name: name || "Unnamed",
+        sub,
+        tax,
+        tip,
+        owes,
+      })),
+    });
+    setSaveState(
+      error
+        ? { status: "error", message: `Couldn't save: ${error.message}` }
+        : { status: "saved", message: "Saved." }
+    );
+  };
+
   return (
     <main>
-      <div className="header">
-        <h1>Bill Splitter</h1>
-        <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle dark mode">
-          {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
-        </button>
-      </div>
+      <h1>Bill Splitter</h1>
       <p className="sub">Enter the bill, pick a tip, and see what everyone owes.</p>
 
       <section className="card">
@@ -260,6 +275,28 @@ export default function Home() {
         {mode === "itemized" && sub === 0 && taxAmt > 0 && (
           <p className="warn">Tax is split by what each person ordered, so add their item amounts.</p>
         )}
+
+        <div className="save-row">
+          {user ? (
+            <button
+              className="primary"
+              onClick={saveSplit}
+              disabled={total === 0 || saveState.status === "saving"}
+            >
+              {saveState.status === "saving" ? "Saving…" : "Save to history"}
+            </button>
+          ) : (
+            <p className="hint" style={{ margin: 0 }}>
+              <Link href="/login">Log in</Link> to save this split to your history.
+            </p>
+          )}
+          {saveState.status === "saved" && (
+            <span className="ok">
+              {saveState.message} <Link href="/history">View history</Link>
+            </span>
+          )}
+          {saveState.status === "error" && <span className="warn">{saveState.message}</span>}
+        </div>
       </section>
     </main>
   );
